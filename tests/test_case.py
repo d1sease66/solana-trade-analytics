@@ -1,20 +1,29 @@
-import sqlite3
+import tempfile
+from pathlib import Path
+from uuid import uuid4
+
+import psycopg
+from psycopg import sql
 import unittest
 
-from src.analysis import interval, load, ranks, results
+from src.analysis import interval, ranks, results
+from src.database import ROOT, connect, load
 from src.postmodel import Arm, calibrate, decide
 
 
 class Snapshot(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.db = sqlite3.connect(':memory:')
-        load(cls.db)
-        cls.r = results(cls.db)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.db.close()
+        # Тесты не трогают витрины пользователя. Внешняя транзакция
+        # откатывается вместе с временной схемой после последней проверки.
+        cls.db = connect()
+        cls.addClassCleanup(cls.db.close)
+        cls.addClassCleanup(cls.db.rollback)
+        cls.schema = 'test_' + uuid4().hex
+        cls.db.execute('BEGIN')
+        load(cls.db, schema=cls.schema)
+        cls.db.execute(sql.SQL("SET LOCAL search_path TO {}, pg_temp").format(sql.Identifier(cls.schema)))
+        cls.r = results(cls.db, schema=cls.schema)
 
     def test_control_totals(self):
         base, selected = self.r['kpi']['all'], self.r['kpi']['frozen']
@@ -25,13 +34,37 @@ class Snapshot(unittest.TestCase):
         self.assertEqual(self.r['overlap'], 3)
 
     def test_schema_rejects_bad_data(self):
-        with self.assertRaises(sqlite3.IntegrityError):
-            self.db.execute('INSERT INTO positions SELECT * FROM positions LIMIT 1')
-        with self.assertRaises(sqlite3.IntegrityError):
-            self.db.execute("INSERT INTO forecasts VALUES ('missing',0,0)")
-        with self.assertRaises(sqlite3.IntegrityError):
-            self.db.execute('UPDATE positions SET cost=cost+1')
-        self.db.rollback()
+        # Отдельный SAVEPOINT на ошибку. Иначе после первого отказа
+        # PostgreSQL отменил бы все следующие команды в этой транзакции.
+        for statement, error in [
+            ('INSERT INTO positions SELECT * FROM positions LIMIT 1', psycopg.errors.UniqueViolation),
+            ("INSERT INTO forecasts VALUES ('missing',0,0)", psycopg.errors.ForeignKeyViolation),
+            ('UPDATE positions SET cost=cost+1', psycopg.errors.CheckViolation)
+        ]:
+            with self.subTest(sql=statement), self.assertRaises(error), self.db.transaction():
+                self.db.execute(statement)
+
+    def test_repeatable_load(self):
+        load(self.db, schema=self.schema)
+        self.assertEqual(self.r, results(self.db, schema=self.schema))
+
+    def test_incomplete_file_rolls_back(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for table in ('positions','forecasts','pairs'):
+                file = table + '.csv'
+                lines = (ROOT/'data'/file).read_bytes().splitlines(keepends=True)
+                if table == 'pairs':
+                    lines.pop()
+                (Path(folder)/file).write_bytes(b''.join(lines))
+            with self.assertRaisesRegex(ValueError,'pairs'):
+                load(self.db, folder=Path(folder), schema=self.schema)
+        self.assertEqual(self.r, results(self.db, schema=self.schema))
+
+    def test_foreign_schema_is_protected(self):
+        other = 'unrelated_' + uuid4().hex
+        self.db.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(other)))
+        with self.assertRaisesRegex(ValueError, 'не принадлежит'):
+            load(self.db, schema=other)
 
     def test_gap_identity(self):
         self.assertEqual((self.r['n_pairs'], self.r['failed']), (127, 6))

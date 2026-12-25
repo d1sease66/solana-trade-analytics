@@ -1,26 +1,19 @@
-"""Сборка аналитического кейса. Достаточно Python 3.10+ и стандартной библиотеки."""
+"""Сборка аналитического кейса. Python и PostgreSQL."""
 import csv
 import json
-import sqlite3
 
-from src.analysis import ROOT, load, results
+
+from src.analysis import results
+from src.database import ROOT, connect, load
 
 
 def main():
     output = ROOT / 'results'
     output.mkdir(exist_ok=True)
-    db = sqlite3.connect(':memory:')
-    try:
+    # Одна транзакция на загрузку, проверки и расчёт отчёта.
+    with connect() as db, db.transaction():
         load(db)
         report = results(db)
-        # Воспроизводимая копия для самостоятельных SQL-запросов.
-        file_db = sqlite3.connect(output / 'case.sqlite')
-        try:
-            db.backup(file_db)
-        finally:
-            file_db.close()
-    finally:
-        db.close()
 
     for name in ('kpi', 'hourly', 'calibration', 'stress', 'gaps', 'by_stake'):
         rows = list(report[name].values()) if name == 'kpi' else report[name]

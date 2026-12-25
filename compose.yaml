@@ -1,0 +1,19 @@
+# Локальная база для портфолио. Пароль задаётся в окружении, в Git не хранится.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: trade_filter
+      POSTGRES_USER: analyst
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD before starting PostgreSQL}
+    ports:
+      - "127.0.0.1:${PGPORT:-55432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U analyst -d trade_filter"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+volumes:
+  pgdata:

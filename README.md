@@ -41,7 +41,9 @@
 | [Позиции](data/positions.csv) и [сохранённые прогнозы](data/forecasts.csv) | 238 токенов из тех же 1 586 | Сравнение пяти правил на одинаковых сделках |
 | [Пары paper и live](data/pairs.csv) | 127 пар | Проверка расхождения симуляции и исполнения |
 
-В Python я проверил уникальность идентификаторов и совпадение архивных прогнозов с записями при открытии. В SQLite связал позиции с прогнозами по `asset_id` и добавил проверку для каждой строки — выручка от продажи за вычетом суммы входа и расходов должна совпасть с записанным результатом.
+В Python я проверил уникальность идентификаторов и совпадение архивных прогнозов с записями при открытии. Для загрузки CSV в **PostgreSQL** использовал `COPY` с проверкой заголовков. Внешний ключ связывает прогнозы с позициями по `asset_id`. Ограничение `CHECK` проверяет, что выручка за вычетом суммы входа и расходов совпадает с записанным результатом.
+
+Денежные поля хранятся в `NUMERIC`. В [семи SQL-витринах](sql/analysis.sql) я использовал `FILTER` для подсчёта выбранных сделок и оконную функцию `SUM() OVER` для накопленной прибыли. [Загрузка и проверки](src/database.py) проходят в одной транзакции. При ошибке исходный срез остаётся доступен.
 
 ### Как прочитать одну сделку
 
@@ -82,22 +84,22 @@
 <details>
 <summary>Проверить расчёт в SQL</summary>
 
-Запрос выполняется в [готовой базе SQLite](results/case.sqlite). Витрина [decisions](sql/analysis.sql) сохраняет исход каждой позиции, включая отклонённые.
+После [запуска проекта](#start) выполните запрос в PostgreSQL. Витрина [decisions](sql/analysis.sql) сохраняет исход каждой позиции, включая отклонённые.
 
 ```sql
 SELECT stake AS entry_sol,
        take AS selected,
        COUNT(*) AS positions,
-       SUM(net > 0) AS winners,
+       COUNT(*) FILTER (WHERE net > 0) AS winners,
        ROUND(SUM(net), 3) AS net_sol,
        ROUND(100.0 * SUM(net) / SUM(stake), 2) AS roi_pct
-FROM decisions
+FROM trade_filter.decisions
 WHERE policy = 'frozen'
 GROUP BY stake, take
 ORDER BY stake, take;
 ```
 
-Значение `take = 0` показывает результат сделок, от которых отказался бы фильтр. Для оценки реализованного результата самого правила в [витрине KPI](sql/analysis.sql) результат каждой строки умножается на `take`.
+Значение `take = false` показывает результат сделок, от которых отказался бы фильтр. Для оценки реализованного результата самого правила в [витрине KPI](sql/analysis.sql) условие `WHERE take` оставляет только выбранные сделки.
 
 </details>
 
@@ -174,23 +176,27 @@ ORDER BY stake, take;
 |---|---|
 | [Jupyter Notebook](analysis.ipynb) · [Код обучения](ml/train.py) | Подготовка признаков, временная валидация, калибровка, важность признаков и матрица ошибок |
 | [Power BI](powerbi/README.md) · [Меры DAX](powerbi/measures.md) | Три страницы с пятью правилами, проверкой модели и разложением результата исполнения |
-| [SQL](sql/analysis.sql) · [Python](src/analysis.py) | Витрины, оконные функции, бутстреп и сценарии снижения выручки |
+| [PostgreSQL](sql/analysis.sql) · [Python](src/analysis.py) | Витрины, оконные функции, бутстреп и сценарии снижения выручки |
 | [Методика](docs/method.md) · [Карточка модели](docs/training.md) | Словарь полей, источники, допущения и ограничения |
 | [PDF](case.pdf) · [Дашборд](dashboard.html) | Первое исследование с четырьмя правилами до обучения случайного леса |
 
 Для просмотра без установки [скачайте ZIP](https://github.com/d1sease66/solana-trade-analytics/archive/refs/heads/main.zip), распакуйте его и откройте `analysis.html` или `dashboard.html` в браузере.
 
-<details>
-<summary><strong>Как воспроизвести проект на Python 3.12</strong></summary>
+### Как запустить проект с PostgreSQL 17 и Python 3.12
 
-Запустите команды из корня проекта. В Windows PowerShell для создания среды используйте `py -3.12 -m venv .venv`, для активации — `.\.venv\Scripts\Activate.ps1`.
+Для новой локальной базы используйте [Docker Compose](compose.yaml). Если у вас есть PostgreSQL, можно [подключиться напрямую](docs/postgresql.md). Запустите команды из корня проекта. В Windows PowerShell для создания среды используйте `py -3.12 -m venv .venv`, для активации — `.\.venv\Scripts\Activate.ps1`. Для ввода пароля в PowerShell 7 используйте `$env:PGPASSWORD = Read-Host -MaskInput` вместо двух строк с `getpass` и `export`.
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 
-# Подготовить SQLite, базовые метрики и HTML-отчёт
+# Введите локальный пароль. При повторном запуске используйте тот же пароль.
+PGPASSWORD=$(python -c "from getpass import getpass; print(getpass('PostgreSQL: '))")
+export PGPASSWORD
+docker compose up -d --wait postgres
+
+# Загрузить CSV, построить витрины PostgreSQL и сформировать HTML-отчёт
 python run.py
 
 # Обучить классификатор и сохранить прогнозы
@@ -205,8 +211,8 @@ python -m unittest discover -s tests -v
 python -m jupyterlab analysis.ipynb
 ```
 
-Для базового анализа достаточно `python run.py` со стандартной библиотекой Python 3.10+ и SQLite 3.25+. Для обучения нужны зависимости из [requirements.txt](requirements.txt). Команда обучения сохраняет модель в `results/ml/classifier.joblib`. Ноутбук обучает её самостоятельно. Исходные закрытые архивы и API-ключи не нужны.
+Ноутбук читает витрины PostgreSQL в последнем разделе. Запускайте его из того же окружения. После работы остановите контейнер командой `docker compose stop postgres`. Данные сохранятся в именованном томе.
+
+Для базового отчёта нужны PostgreSQL и драйвер `psycopg[binary]`. Для полного анализа установите [зависимости](requirements.txt). Команда обучения сохраняет модель в `results/ml/classifier.joblib`. Ноутбук обучает её самостоятельно. Исходные закрытые архивы и API-ключи не нужны.
 
 Генератор Power BI перезаписывает созданные им файлы. Сохраните ручные правки в копии. Для открытия [TradeFilter.pbip](powerbi/TradeFilter.pbip) на Windows нужны обе соседние папки отчёта и семантической модели. Структура проекта и расчёты проверены программно. Отрисовка и выполнение M и DAX в Power BI Desktop на Windows ещё не проверены.
-
-</details>
