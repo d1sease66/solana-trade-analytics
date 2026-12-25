@@ -1,0 +1,237 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "00000000030000000007",
+  "position": {
+    "x": 20,
+    "y": 488,
+    "z": 7000,
+    "width": 1240,
+    "height": 212,
+    "tabOrder": 7
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pairs"
+                    }
+                  },
+                  "Property": "State"
+                }
+              },
+              "queryRef": "Pairs.State",
+              "nativeQueryRef": "State"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pairs"
+                    }
+                  },
+                  "Property": "Пар"
+                }
+              },
+              "queryRef": "Pairs.Пар",
+              "nativeQueryRef": "Пар"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pairs"
+                    }
+                  },
+                  "Property": "Симуляция"
+                }
+              },
+              "queryRef": "Pairs.Симуляция",
+              "nativeQueryRef": "Симуляция"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pairs"
+                    }
+                  },
+                  "Property": "Исполнение"
+                }
+              },
+              "queryRef": "Pairs.Исполнение",
+              "nativeQueryRef": "Исполнение"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pairs"
+                    }
+                  },
+                  "Property": "Разница"
+                }
+              },
+              "queryRef": "Pairs.Разница",
+              "nativeQueryRef": "Разница"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pairs"
+                    }
+                  },
+                  "Property": "Вход"
+                }
+              },
+              "queryRef": "Pairs.Вход",
+              "nativeQueryRef": "Вход"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pairs"
+                    }
+                  },
+                  "Property": "Продажа"
+                }
+              },
+              "queryRef": "Pairs.Продажа",
+              "nativeQueryRef": "Продажа"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pairs"
+                    }
+                  },
+                  "Property": "Расходы"
+                }
+              },
+              "queryRef": "Pairs.Расходы",
+              "nativeQueryRef": "Расходы"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pairs"
+                    }
+                  },
+                  "Property": "Сбои"
+                }
+              },
+              "queryRef": "Pairs.Сбои",
+              "nativeQueryRef": "Сбои"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pairs"
+                    }
+                  },
+                  "Property": "Невязка"
+                }
+              },
+              "queryRef": "Pairs.Невязка",
+              "nativeQueryRef": "Невязка"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Pairs"
+                  }
+                },
+                "Property": "State"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Сверка по статусу · невязка должна быть равна нулю'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

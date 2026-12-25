@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Аудит отбора сделок · Solana</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#132a3c;--green:#00695a;--grey:#526777;--line:#d5dfe2;--orange:#b34524}
+body{margin:0;color:var(--ink);background:#e8edef;font:16px/1.44 Arial,sans-serif;font-variant-numeric:tabular-nums}
+section{margin:22px auto;background:#fff;max-width:950px;padding:38px 52px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,footer{font-size:12px;color:var(--grey);border-top:1px solid var(--line);padding-top:12px}
+header{border-top:4px solid var(--ink);text-transform:uppercase;letter-spacing:1.45px;font-weight:bold}
+h1,h2,h3,p{margin:0}h1,h2{font-size:37px;line-height:1.08;letter-spacing:-1.35px;margin:21px 0 12px;max-width:790px}
+h3{font-size:19px;letter-spacing:-.4px;margin:20px 0 6px}
+p{margin:6px 0 10px}small,.note{font-size:13px;color:var(--grey)}.note{line-height:1.44}
+nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:20px 0 12px}
+button{border:1px solid #b9c9cc;color:var(--ink);border-radius:6px;background:white;font:inherit;font-size:14px;padding:8px 13px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:hover{border-color:var(--green)}button:focus-visible{outline:3px solid #eca33a}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:#e6f4f0;border-radius:8px;padding:17px 0;margin:16px 0}
+.metrics div{padding:0 16px;border-left:1px solid #bddcd6}.metrics div:first-child{border:0}
+.metrics b{display:block;color:var(--green);font-size:29px;letter-spacing:-1px;margin:3px 0}
+.metrics small{display:block;font-size:12px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:17px;font-size:13px;color:var(--grey);align-items:center;margin:14px 0 3px}
+.legend span:before{content:'';display:inline-block;width:19px;height:3px;background:var(--ink);vertical-align:middle;margin-right:6px}
+.legend span+span:before{background:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}th,td{border-bottom:1px solid var(--line);padding:7px 5px}
+th{font-size:12px;color:var(--grey)}td:first-child,th:first-child{text-align:left}
+.active{color:var(--green);background:#edf7f4;font-weight:bold}
+aside{padding:14px 17px;border-left:4px solid var(--green);background:#eff7f5;font-size:15px;margin:16px 0}
+footer{margin-top:19px}strong{font-weight:bold}.two{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.bar{display:grid;grid-template-columns:34% 1fr 68px;gap:12px;font-size:14px;align-items:center;margin:10px 0}
+.bar i{display:block;height:13px;background:var(--orange);border-radius:2px}.bar b{text-align:right}
+.track{background:#f4eeeb;border-radius:2px}
+.gap{display:flex;gap:14px;background:var(--ink);color:white;padding:15px 20px;margin:16px 0;justify-content:space-between;border-radius:7px}
+.gap b{font-size:26px;display:block}.gap small{color:#c3d7dd}
+.print{display:none}.table{overflow-x:auto}.line{margin:6px 0 8px}
+@media screen and (max-width:720px){body{font-size:15px}section{margin:10px auto;padding:20px 16px}h1,h2{font-size:29px}header{font-size:10px}.metrics{grid-template-columns:repeat(2,1fr);gap:16px 0}.metrics div:nth-child(3){border:0}.metrics b{font-size:23px}.two{display:block}.gap{padding:12px;gap:6px}.gap b{font-size:19px}.gap small{font-size:11px}.bar{grid-template-columns:45% 1fr 52px;gap:6px;font-size:13px}th,td{font-size:12px;padding:6px}table{min-width:330px}.row{display:block}footer{font-size:10px}}
+@page{size:A4;margin:0}
+@media print{body{background:white;font-size:14px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+p{margin:4px 0 7px}.metrics,.gap{margin:11px 0;padding-top:12px;padding-bottom:12px}
+aside{margin:12px 0;padding:11px 14px}.bar{margin:8px 0}
+h1,h2{margin:17px 0 9px}body{line-height:1.38}
+section{width:210mm;height:296mm;margin:0;display:flex;flex-direction:column;padding:10mm 13mm 9mm;break-after:page}
+section:last-of-type{break-after:auto}section>*{flex-shrink:0}footer{margin-top:auto}nav{display:none}.print{display:block}
+h1,h2{font-size:33px}h3{font-size:18px;margin:16px 0 4px}aside{font-size:14px}
+.metrics b{font-size:25px}.metrics div{padding:0 12px}.note{font-size:12px}th,td{padding:5px 4px}.table{overflow:visible}
+}
+</style></head>
+<body>
+<section>
+<header><span>Solana　/　Аналитика сделок</span><span>01　 Отбор</span></header>
+<h1>Можно ли сократить оборот<br>и сохранить прибыль?</h1>
+<p>Из 238 виртуальных сделок фильтр с порогом 2% выбрал 172. Оборот сократился на <strong>22,1%</strong>, ROI вырос с 6,64% до 8,46%. Прибыль снизилась на 0,31 SOL.</p>
+<nav aria-label="Сценарий отбора">
+<button data-key="frozen" aria-pressed="true">GBDT ≥ 2%</button>
+<button data-key="refit" aria-pressed="false">После переобучения ≥ 2%</button>
+<button data-key="tier" aria-pressed="false">Простое правило · уровень ≥ 2</button>
+</nav>
+<div class="metrics" id="metrics" aria-live="polite"></div>
+<div class="row"><h3>Накопленный результат, SOL</h3><div class="legend"><span>Вся выборка</span><span id="scenario"></span></div></div>
+<div class="line" id="curve"></div>
+<p class="note">Итог закрытых сделок отнесён к часу открытия, МСК. За 18 ноября с 18:00 до 19:00 записей нет.</p>
+<h3>Сравнение правил на одной выборке</h3>
+<div class="table"><table><thead><tr><th>Правило</th><th>Сделки</th><th>Оборот, SOL</th><th>Итог, SOL</th><th>ROI</th><th>В плюс</th></tr></thead><tbody id="compare"></tbody></table></div>
+<p class="note">GBDT — градиентный бустинг на деревьях. Порог применяется к прогнозу доходности сделки. Уровень — категория исходной модели Rocket. ROI считается как сумма чистых результатов, делённая на оборот.</p>
+<aside><strong>Насколько устойчив результат фильтра 2%?</strong> Из 66 пропущенных сделок 65 имели ставку 2 SOL. В этой группе ROI составил −0,10% у отклонённых и +5,77% у выбранных позиций. При повторной выборке по часам 95%-й интервал разницы прибыли с базой составил <strong id="interval"></strong>. По этому окну нельзя подтвердить ни рост прибыли, ни её эквивалентность базовой.</aside>
+<p class="note">Контрольное окно с 17 ноября 2026 года, 23:15, до 19 ноября, 00:00 МСК. Учитываются только позиции, уже прошедшие первичный отбор. Порог 2% был в предыдущем исследовании. Прогнозы сохранены до оценки результатов. Основная модель обучалась на 1 013 более ранних сделках.</p>
+<footer><span>Python　/　SQLite　/　Архив news-2446</span><span>Виртуальные сделки　·　01 / 02</span></footer>
+</section>
+<section>
+<header><span>Solana　/　Аналитика сделок</span><span>02　 Исполнение</span></header>
+<h2>Где расходятся симуляция и исполнение</h2>
+<p>На 127 парах сделок симуляция дала +16,47 SOL при пересчёте на фактические объёмы. В журнале реальных сделок итог составил −0,11 SOL. Крупнейшая часть разрыва связана с выручкой от продаж.</p>
+<div id="gap" class="gap"></div>
+<h3>Из чего состоит разница, SOL</h3>
+<div id="bars"></div>
+<p class="note">Длины полос пропорциональны абсолютным потерям. Выручка от продаж включает разницу в выручке на токен, особенности выхода и учёта. Разложение не доказывает причинную связь.</p>
+<aside><strong>Ограничение сравнения.</strong> Для каждой пары за 14–18 ноября совпадают токен, площадка и заявленная комиссия. Разница во времени входа до 1,5 с. Размеры позиций различаются во всех парах. Только три токена встречаются в обеих выборках. Вычитать разрыв из прибыли на первой странице нельзя.</aside>
+<div class="two">
+<div><h3>Чувствительность к выручке</h3>
+<table><thead><tr><th>Снижение</th><th>База</th><th>GBDT ≥ 2%</th></tr></thead><tbody id="stress"></tbody></table>
+<p class="note">На 238 виртуальных позициях уменьшаем поступления от продаж, сохраняя издержки и объём входов. В таблице приведён итог в SOL. У фильтра 2% он обнуляется при снижении выручки на 7,69%.</p></div>
+<div><h3>Прогноз и результат</h3>
+<table><thead><tr><th>Диапазон</th><th>N</th><th>Прогноз</th><th>Факт</th></tr></thead><tbody id="cal"></tbody></table>
+<p class="note">Средние по сделкам исходной модели GBDT до фильтрации. В верхней группе прогноз завышен на 6,16 п. п. Ранговая корреляция на всей выборке равна 0,258.</p></div>
+</div>
+<h3>Как проверить решение дальше</h3>
+<p>Зафиксировать версию модели, порог и правила выхода. Заранее задать допустимую потерю прибыли и целевое сокращение оборота. Сравнить обе политики на новых данных. Отдельно сверить выручку и издержки при одинаковых ставках.</p>
+<p class="note">Большинство пар относится к прежней версии симулятора. В архиве сохранены расчёты и тесты.</p>
+<footer><span>Python　/　SQLite　/　Проверка исполнения</span><span>Сопоставленные сделки　·　02 / 02</span></footer>
+</section>
+<script>
+const data={
+  "kpi": {
+    "all": {
+      "policy": "all",
+      "n": 238,
+      "turnover": 606.0,
+      "pnl": 40.235989016,
+      "costs": 8.666269899,
+      "roi": 0.06639602147854785,
+      "win_rate": 0.5336134453781513,
+      "breakeven_sales_loss": 0.061438158852376544,
+      "median": 0.0649623735,
+      "without_top5": 28.230534141
+    },
+    "frozen": {
+      "policy": "frozen",
+      "n": 172,
+      "turnover": 472.0,
+      "pnl": 39.9238791,
+      "costs": 7.4339599320000005,
+      "roi": 0.08458448961864407,
+      "win_rate": 0.622093023255814,
+      "breakeven_sales_loss": 0.07687162125907587,
+      "median": 0.179297235,
+      "without_top5": 27.918424225
+    },
+    "refit": {
+      "policy": "refit",
+      "n": 173,
+      "turnover": 476.0,
+      "pnl": 35.149647357,
+      "costs": 7.498879931,
+      "roi": 0.07384379696848739,
+      "win_rate": 0.5780346820809249,
+      "breakeven_sales_loss": 0.06777161315929424,
+      "median": 0.126014168,
+      "without_top5": 23.144192482
+    },
+    "tier": {
+      "policy": "tier",
+      "n": 52,
+      "turnover": 234.0,
+      "pnl": 25.1971983,
+      "costs": 5.303239981,
+      "roi": 0.10768033461538462,
+      "win_rate": 0.6730769230769231,
+      "breakeven_sales_loss": 0.0952633517878371,
+      "median": 0.4313589485,
+      "without_top5": 13.191743425
+    }
+  },
+  "metrics": {
+    "frozen": {
+      "spearman": 0.25758031957820116,
+      "mae": 0.12425862963589605,
+      "bias": 0.0017055936888787954
+    },
+    "refit": {
+      "spearman": 0.19668340364552778,
+      "mae": 0.12420808956099384,
+      "bias": 0.0006056559903515358
+    }
+  },
+  "effects": {
+    "benchmark": 16.466507960833333,
+    "entry_effect": -0.29042968609097297,
+    "sale_residual": -11.995474868409024,
+    "cost_effect": -3.654528304333333,
+    "failures": -0.6406010990000006,
+    "live_net": -0.11452599699999917,
+    "delta": -16.581033957833334
+  },
+  "n_pairs": 127,
+  "failed": 6,
+  "overlap": 3,
+  "ci": [
+    -5.019082863000001,
+    4.088204302
+  ],
+  "hours": 24,
+  "stress": [
+    {
+      "policy": "all",
+      "haircut": 0,
+      "pnl": 40.235989016
+    },
+    {
+      "policy": "all",
+      "haircut": 0.03,
+      "pnl": 20.58892124855
+    },
+    {
+      "policy": "all",
+      "haircut": 0.05,
+      "pnl": 7.490876070249998
+    },
+    {
+      "policy": "all",
+      "haircut": 0.08,
+      "pnl": -12.156191697200002
+    },
+    {
+      "policy": "frozen",
+      "haircut": 0,
+      "pnl": 39.9238791
+    },
+    {
+      "policy": "frozen",
+      "haircut": 0.03,
+      "pnl": 24.34314392904
+    },
+    {
+      "policy": "frozen",
+      "haircut": 0.05,
+      "pnl": 13.955987148399998
+    },
+    {
+      "policy": "frozen",
+      "haircut": 0.08,
+      "pnl": -1.6247480225600017
+    },
+    {
+      "policy": "refit",
+      "haircut": 0,
+      "pnl": 35.149647357
+    },
+    {
+      "policy": "refit",
+      "haircut": 0.03,
+      "pnl": 19.59019153836
+    },
+    {
+      "policy": "refit",
+      "haircut": 0.05,
+      "pnl": 9.217220992599998
+    },
+    {
+      "policy": "refit",
+      "haircut": 0.08,
+      "pnl": -6.342234826040002
+    },
+    {
+      "policy": "tier",
+      "haircut": 0,
+      "pnl": 25.1971983
+    },
+    {
+      "policy": "tier",
+      "haircut": 0.03,
+      "pnl": 17.26218515157
+    },
+    {
+      "policy": "tier",
+      "haircut": 0.05,
+      "pnl": 11.972176385949998
+    },
+    {
+      "policy": "tier",
+      "haircut": 0.08,
+      "pnl": 4.037163237519999
+    }
+  ],
+  "by_stake": [
+    {
+      "stake": 2.0,
+      "take": 0,
+      "n": 65,
+      "pnl": -0.12885254200000013,
+      "roi": -0.000991173400000001,
+      "win_rate": 0.2923076923076923
+    },
+    {
+      "stake": 2.0,
+      "take": 1,
+      "n": 128,
+      "pnl": 14.782295542,
+      "roi": 0.0577433419609375,
+      "win_rate": 0.59375
+    },
+    {
+      "stake": 4.0,
+      "take": 0,
+      "n": 1,
+      "pnl": 0.440962458,
+      "roi": 0.1102406145,
+      "win_rate": 1.0
+    },
+    {
+      "stake": 4.0,
+      "take": 1,
+      "n": 24,
+      "pnl": 11.126584781,
+      "roi": 0.11590192480208333,
+      "win_rate": 0.75
+    },
+    {
+      "stake": 6.0,
+      "take": 1,
+      "n": 20,
+      "pnl": 14.014998776999999,
+      "roi": 0.11679165647499999,
+      "win_rate": 0.65
+    }
+  ],
+  "calibration": [
+    {
+      "band": "1. <0%",
+      "n": 14,
+      "prediction": -0.007661754629843538,
+      "actual": 0.07483380228571428,
+      "bias": -0.08249555691555781,
+      "pnl": 2.095346464
+    },
+    {
+      "band": "2. 0–2%",
+      "n": 52,
+      "prediction": 0.01173556552475347,
+      "actual": -0.019266517086538464,
+      "bias": 0.03100208261129193,
+      "pnl": -1.783236548
+    },
+    {
+      "band": "3. 2–5%",
+      "n": 80,
+      "prediction": 0.0330454153380662,
+      "actual": 0.0395012972625,
+      "bias": -0.006455881924433799,
+      "pnl": 7.323935379
+    },
+    {
+      "band": "4. 5–10%",
+      "n": 54,
+      "prediction": 0.07045433781320683,
+      "actual": 0.10520145466203704,
+      "bias": -0.03474711684883021,
+      "pnl": 16.169706645
+    },
+    {
+      "band": "5. 10%+",
+      "n": 38,
+      "prediction": 0.15813737962566624,
+      "actual": 0.09651696744736842,
+      "bias": 0.06162041217829783,
+      "pnl": 16.430237076
+    }
+  ],
+  "hourly": [
+    {
+      "hour_msk": "2026-11-17 23:00",
+      "policy": "all",
+      "pnl": 3.030628674,
+      "n": 11,
+      "cumulative": 3.030628674
+    },
+    {
+      "hour_msk": "2026-11-17 23:00",
+      "policy": "frozen",
+      "pnl": 3.139228012,
+      "n": 9,
+      "cumulative": 3.139228012
+    },
+    {
+      "hour_msk": "2026-11-17 23:00",
+      "policy": "refit",
+      "pnl": 3.139228012,
+      "n": 9,
+      "cumulative": 3.139228012
+    },
+    {
+      "hour_msk": "2026-11-17 23:00",
+      "policy": "tier",
+      "pnl": 2.739566112,
+      "n": 7,
+      "cumulative": 2.739566112
+    },
+    {
+      "hour_msk": "2026-11-18 00:00",
+      "policy": "all",
+      "pnl": 1.259909523,
+      "n": 20,
+      "cumulative": 4.290538197
+    },
+    {
+      "hour_msk": "2026-11-18 00:00",
+      "policy": "frozen",
+      "pnl": 1.867406932,
+      "n": 11,
+      "cumulative": 5.006634944
+    },
+    {
+      "hour_msk": "2026-11-18 00:00",
+      "policy": "refit",
+      "pnl": 1.59575819,
+      "n": 14,
+      "cumulative": 4.734986202
+    },
+    {
+      "hour_msk": "2026-11-18 00:00",
+      "policy": "tier",
+      "pnl": 2.20445953,
+      "n": 9,
+      "cumulative": 4.944025642
+    },
+    {
+      "hour_msk": "2026-11-18 01:00",
+      "policy": "all",
+      "pnl": 8.322964065999999,
+      "n": 19,
+      "cumulative": 12.613502262999999
+    },
+    {
+      "hour_msk": "2026-11-18 01:00",
+      "policy": "frozen",
+      "pnl": 8.926991689,
+      "n": 16,
+      "cumulative": 13.933626633
+    },
+    {
+      "hour_msk": "2026-11-18 01:00",
+      "policy": "refit",
+      "pnl": 8.460213254,
+      "n": 16,
+      "cumulative": 13.195199456
+    },
+    {
+      "hour_msk": "2026-11-18 01:00",
+      "policy": "tier",
+      "pnl": 6.917433437,
+      "n": 10,
+      "cumulative": 11.861459079
+    },
+    {
+      "hour_msk": "2026-11-18 02:00",
+      "policy": "all",
+      "pnl": 6.264966505,
+      "n": 12,
+      "cumulative": 18.878468767999998
+    },
+    {
+      "hour_msk": "2026-11-18 02:00",
+      "policy": "frozen",
+      "pnl": 5.115665817,
+      "n": 10,
+      "cumulative": 19.04929245
+    },
+    {
+      "hour_msk": "2026-11-18 02:00",
+      "policy": "refit",
+      "pnl": 5.556628275,
+      "n": 11,
+      "cumulative": 18.751827731
+    },
+    {
+      "hour_msk": "2026-11-18 02:00",
+      "policy": "tier",
+      "pnl": 5.774490239,
+      "n": 6,
+      "cumulative": 17.635949318
+    },
+    {
+      "hour_msk": "2026-11-18 03:00",
+      "policy": "all",
+      "pnl": 1.694278195,
+      "n": 8,
+      "cumulative": 20.572746963
+    },
+    {
+      "hour_msk": "2026-11-18 03:00",
+      "policy": "frozen",
+      "pnl": 2.054922797,
+      "n": 7,
+      "cumulative": 21.104215247
+    },
+    {
+      "hour_msk": "2026-11-18 03:00",
+      "policy": "refit",
+      "pnl": 2.22479563,
+      "n": 6,
+      "cumulative": 20.976623360999998
+    },
+    {
+      "hour_msk": "2026-11-18 03:00",
+      "policy": "tier",
+      "pnl": 2.0210394320000002,
+      "n": 4,
+      "cumulative": 19.65698875
+    },
+    {
+      "hour_msk": "2026-11-18 04:00",
+      "policy": "all",
+      "pnl": 0.7847281800000001,
+      "n": 11,
+      "cumulative": 21.357475143
+    },
+    {
+      "hour_msk": "2026-11-18 04:00",
+      "policy": "frozen",
+      "pnl": -0.20375676199999998,
+      "n": 8,
+      "cumulative": 20.900458484999998
+    },
+    {
+      "hour_msk": "2026-11-18 04:00",
+      "policy": "refit",
+      "pnl": -0.07774259399999997,
+      "n": 9,
+      "cumulative": 20.898880766999998
+    },
+    {
+      "hour_msk": "2026-11-18 04:00",
+      "policy": "tier",
+      "pnl": 0.30894399400000006,
+      "n": 2,
+      "cumulative": 19.965932744
+    },
+    {
+      "hour_msk": "2026-11-18 05:00",
+      "policy": "all",
+      "pnl": 0.35487940500000004,
+      "n": 14,
+      "cumulative": 21.712354548
+    },
+    {
+      "hour_msk": "2026-11-18 05:00",
+      "policy": "frozen",
+      "pnl": 0.20737443600000005,
+      "n": 10,
+      "cumulative": 21.107832921
+    },
+    {
+      "hour_msk": "2026-11-18 05:00",
+      "policy": "refit",
+      "pnl": 0.41644812600000003,
+      "n": 11,
+      "cumulative": 21.315328893
+    },
+    {
+      "hour_msk": "2026-11-18 05:00",
+      "policy": "tier",
+      "pnl": -0.7283031010000001,
+      "n": 2,
+      "cumulative": 19.237629643
+    },
+    {
+      "hour_msk": "2026-11-18 06:00",
+      "policy": "all",
+      "pnl": 1.1606565119999999,
+      "n": 9,
+      "cumulative": 22.87301106
+    },
+    {
+      "hour_msk": "2026-11-18 06:00",
+      "policy": "frozen",
+      "pnl": 1.38670206,
+      "n": 8,
+      "cumulative": 22.494534981
+    },
+    {
+      "hour_msk": "2026-11-18 06:00",
+      "policy": "refit",
+      "pnl": 1.133808808,
+      "n": 8,
+      "cumulative": 22.449137700999998
+    },
+    {
+      "hour_msk": "2026-11-18 06:00",
+      "policy": "tier",
+      "pnl": 0.0,
+      "n": 0,
+      "cumulative": 19.237629643
+    },
+    {
+      "hour_msk": "2026-11-18 07:00",
+      "policy": "all",
+      "pnl": 1.632294664,
+      "n": 8,
+      "cumulative": 24.505305724
+    },
+    {
+      "hour_msk": "2026-11-18 07:00",
+      "policy": "frozen",
+      "pnl": 1.698421948,
+      "n": 7,
+      "cumulative": 24.192956929
+    },
+    {
+      "hour_msk": "2026-11-18 07:00",
+      "policy": "refit",
+      "pnl": 0.2270916960000001,
+      "n": 6,
+      "cumulative": 22.676229397
+    },
+    {
+      "hour_msk": "2026-11-18 07:00",
+      "policy": "tier",
+      "pnl": -0.2808237199999999,
+      "n": 2,
+      "cumulative": 18.956805923
+    },
+    {
+      "hour_msk": "2026-11-18 08:00",
+      "policy": "all",
+      "pnl": 1.113358024,
+      "n": 7,
+      "cumulative": 25.618663748
+    },
+    {
+      "hour_msk": "2026-11-18 08:00",
+      "policy": "frozen",
+      "pnl": 0.203869754,
+      "n": 5,
+      "cumulative": 24.396826683
+    },
+    {
+      "hour_msk": "2026-11-18 08:00",
+      "policy": "refit",
+      "pnl": 0.268706664,
+      "n": 6,
+      "cumulative": 22.944936061
+    },
+    {
+      "hour_msk": "2026-11-18 08:00",
+      "policy": "tier",
+      "pnl": 0.0,
+      "n": 0,
+      "cumulative": 18.956805923
+    },
+    {
+      "hour_msk": "2026-11-18 09:00",
+      "policy": "all",
+      "pnl": 1.147525952,
+      "n": 13,
+      "cumulative": 26.766189699999998
+    },
+    {
+      "hour_msk": "2026-11-18 09:00",
+      "policy": "frozen",
+      "pnl": 1.842682231,
+      "n": 7,
+      "cumulative": 26.239508913999998
+    },
+    {
+      "hour_msk": "2026-11-18 09:00",
+      "policy": "refit",
+      "pnl": 1.170121977,
+      "n": 7,
+      "cumulative": 24.115058037999997
+    },
+    {
+      "hour_msk": "2026-11-18 09:00",
+      "policy": "tier",
+      "pnl": 0.994192768,
+      "n": 1,
+      "cumulative": 19.950998691
+    },
+    {
+      "hour_msk": "2026-11-18 10:00",
+      "policy": "all",
+      "pnl": 3.1303136289999998,
+      "n": 11,
+      "cumulative": 29.896503328999998
+    },
+    {
+      "hour_msk": "2026-11-18 10:00",
+      "policy": "frozen",
+      "pnl": 3.363333773,
+      "n": 9,
+      "cumulative": 29.602842687
+    },
+    {
+      "hour_msk": "2026-11-18 10:00",
+      "policy": "refit",
+      "pnl": 2.470074254,
+      "n": 5,
+      "cumulative": 26.585132291999997
+    },
+    {
+      "hour_msk": "2026-11-18 10:00",
+      "policy": "tier",
+      "pnl": 2.590039808,
+      "n": 2,
+      "cumulative": 22.541038499
+    },
+    {
+      "hour_msk": "2026-11-18 11:00",
+      "policy": "all",
+      "pnl": 0.628357206,
+      "n": 7,
+      "cumulative": 30.524860535
+    },
+    {
+      "hour_msk": "2026-11-18 11:00",
+      "policy": "frozen",
+      "pnl": 0.628357206,
+      "n": 7,
+      "cumulative": 30.231199893
+    },
+    {
+      "hour_msk": "2026-11-18 11:00",
+      "policy": "refit",
+      "pnl": 1.08930119,
+      "n": 6,
+      "cumulative": 27.674433481999998
+    },
+    {
+      "hour_msk": "2026-11-18 11:00",
+      "policy": "tier",
+      "pnl": 0.0,
+      "n": 0,
+      "cumulative": 22.541038499
+    },
+    {
+      "hour_msk": "2026-11-18 12:00",
+      "policy": "all",
+      "pnl": 0.079721272,
+      "n": 7,
+      "cumulative": 30.604581807
+    },
+    {
+      "hour_msk": "2026-11-18 12:00",
+      "policy": "frozen",
+      "pnl": 0.16521175,
+      "n": 6,
+      "cumulative": 30.396411643
+    },
+    {
+      "hour_msk": "2026-11-18 12:00",
+      "policy": "refit",
+      "pnl": 0.16521175,
+      "n": 6,
+      "cumulative": 27.839645232
+    },
+    {
+      "hour_msk": "2026-11-18 12:00",
+      "policy": "tier",
+      "pnl": 0.648435098,
+      "n": 1,
+      "cumulative": 23.189473597
+    },
+    {
+      "hour_msk": "2026-11-18 13:00",
+      "policy": "all",
+      "pnl": -0.323707893,
+      "n": 8,
+      "cumulative": 30.280873914
+    },
+    {
+      "hour_msk": "2026-11-18 13:00",
+      "policy": "frozen",
+      "pnl": 0.277915228,
+      "n": 3,
+      "cumulative": 30.674326870999998
+    },
+    {
+      "hour_msk": "2026-11-18 13:00",
+      "policy": "refit",
+      "pnl": 0.580761707,
+      "n": 4,
+      "cumulative": 28.420406939
+    },
+    {
+      "hour_msk": "2026-11-18 13:00",
+      "policy": "tier",
+      "pnl": 0.0,
+      "n": 0,
+      "cumulative": 23.189473597
+    },
+    {
+      "hour_msk": "2026-11-18 14:00",
+      "policy": "all",
+      "pnl": 4.078160376,
+      "n": 14,
+      "cumulative": 34.35903429
+    },
+    {
+      "hour_msk": "2026-11-18 14:00",
+      "policy": "frozen",
+      "pnl": 4.127208744,
+      "n": 12,
+      "cumulative": 34.801535615
+    },
+    {
+      "hour_msk": "2026-11-18 14:00",
+      "policy": "refit",
+      "pnl": 3.292753818,
+      "n": 11,
+      "cumulative": 31.713160756999997
+    },
+    {
+      "hour_msk": "2026-11-18 14:00",
+      "policy": "tier",
+      "pnl": 0.0,
+      "n": 0,
+      "cumulative": 23.189473597
+    },
+    {
+      "hour_msk": "2026-11-18 15:00",
+      "policy": "all",
+      "pnl": 1.754366542,
+      "n": 13,
+      "cumulative": 36.113400831999996
+    },
+    {
+      "hour_msk": "2026-11-18 15:00",
+      "policy": "frozen",
+      "pnl": 1.793893922,
+      "n": 7,
+      "cumulative": 36.595429537
+    },
+    {
+      "hour_msk": "2026-11-18 15:00",
+      "policy": "refit",
+      "pnl": 1.9147709210000001,
+      "n": 9,
+      "cumulative": 33.627931677999996
+    },
+    {
+      "hour_msk": "2026-11-18 15:00",
+      "policy": "tier",
+      "pnl": 0.0,
+      "n": 0,
+      "cumulative": 23.189473597
+    },
+    {
+      "hour_msk": "2026-11-18 16:00",
+      "policy": "all",
+      "pnl": 0.18648731699999999,
+      "n": 10,
+      "cumulative": 36.299888149
+    },
+    {
+      "hour_msk": "2026-11-18 16:00",
+      "policy": "frozen",
+      "pnl": 0.200183919,
+      "n": 7,
+      "cumulative": 36.795613456
+    },
+    {
+      "hour_msk": "2026-11-18 16:00",
+      "policy": "refit",
+      "pnl": -0.728723659,
+      "n": 7,
+      "cumulative": 32.899208019
+    },
+    {
+      "hour_msk": "2026-11-18 16:00",
+      "policy": "tier",
+      "pnl": 0.212763814,
+      "n": 2,
+      "cumulative": 23.402237411
+    },
+    {
+      "hour_msk": "2026-11-18 17:00",
+      "policy": "all",
+      "pnl": 0.596957756,
+      "n": 7,
+      "cumulative": 36.896845905
+    },
+    {
+      "hour_msk": "2026-11-18 17:00",
+      "policy": "frozen",
+      "pnl": -0.052883911,
+      "n": 1,
+      "cumulative": 36.742729544999996
+    },
+    {
+      "hour_msk": "2026-11-18 17:00",
+      "policy": "refit",
+      "pnl": -0.138674537,
+      "n": 2,
+      "cumulative": 32.760533482
+    },
+    {
+      "hour_msk": "2026-11-18 17:00",
+      "policy": "tier",
+      "pnl": 0.0,
+      "n": 0,
+      "cumulative": 23.402237411
+    },
+    {
+      "hour_msk": "2026-11-18 19:00",
+      "policy": "all",
+      "pnl": 0.379974101,
+      "n": 4,
+      "cumulative": 37.276820006
+    },
+    {
+      "hour_msk": "2026-11-18 19:00",
+      "policy": "frozen",
+      "pnl": 0.214133425,
+      "n": 2,
+      "cumulative": 36.956862969999996
+    },
+    {
+      "hour_msk": "2026-11-18 19:00",
+      "policy": "refit",
+      "pnl": 0.214133425,
+      "n": 2,
+      "cumulative": 32.974666907
+    },
+    {
+      "hour_msk": "2026-11-18 19:00",
+      "policy": "tier",
+      "pnl": 0.0,
+      "n": 0,
+      "cumulative": 23.402237411
+    },
+    {
+      "hour_msk": "2026-11-18 20:00",
+      "policy": "all",
+      "pnl": 0.24290829999999997,
+      "n": 3,
+      "cumulative": 37.519728306
+    },
+    {
+      "hour_msk": "2026-11-18 20:00",
+      "policy": "frozen",
+      "pnl": 0.349457663,
+      "n": 1,
+      "cumulative": 37.306320633
+    },
+    {
+      "hour_msk": "2026-11-18 20:00",
+      "policy": "refit",
+      "pnl": 0.31029579999999995,
+      "n": 2,
+      "cumulative": 33.284962707
+    },
+    {
+      "hour_msk": "2026-11-18 20:00",
+      "policy": "tier",
+      "pnl": 0.349457663,
+      "n": 1,
+      "cumulative": 23.751695074
+    },
+    {
+      "hour_msk": "2026-11-18 21:00",
+      "policy": "all",
+      "pnl": -0.3574728450000001,
+      "n": 11,
+      "cumulative": 37.162255461
+    },
+    {
+      "hour_msk": "2026-11-18 21:00",
+      "policy": "frozen",
+      "pnl": -0.2241278470000001,
+      "n": 9,
+      "cumulative": 37.082192786
+    },
+    {
+      "hour_msk": "2026-11-18 21:00",
+      "policy": "refit",
+      "pnl": -0.5037527520000001,
+      "n": 8,
+      "cumulative": 32.781209955
+    },
+    {
+      "hour_msk": "2026-11-18 21:00",
+      "policy": "tier",
+      "pnl": -0.827804814,
+      "n": 1,
+      "cumulative": 22.92389026
+    },
+    {
+      "hour_msk": "2026-11-18 22:00",
+      "policy": "all",
+      "pnl": 1.624828422,
+      "n": 9,
+      "cumulative": 38.787083883
+    },
+    {
+      "hour_msk": "2026-11-18 22:00",
+      "policy": "frozen",
+      "pnl": 1.392781181,
+      "n": 8,
+      "cumulative": 38.474973967
+    },
+    {
+      "hour_msk": "2026-11-18 22:00",
+      "policy": "refit",
+      "pnl": 0.9195322690000001,
+      "n": 6,
+      "cumulative": 33.700742223999995
+    },
+    {
+      "hour_msk": "2026-11-18 22:00",
+      "policy": "tier",
+      "pnl": 0.836844868,
+      "n": 1,
+      "cumulative": 23.760735128
+    },
+    {
+      "hour_msk": "2026-11-18 23:00",
+      "policy": "all",
+      "pnl": 1.448905133,
+      "n": 2,
+      "cumulative": 40.235989016
+    },
+    {
+      "hour_msk": "2026-11-18 23:00",
+      "policy": "frozen",
+      "pnl": 1.448905133,
+      "n": 2,
+      "cumulative": 39.9238791
+    },
+    {
+      "hour_msk": "2026-11-18 23:00",
+      "policy": "refit",
+      "pnl": 1.448905133,
+      "n": 2,
+      "cumulative": 35.149647357
+    },
+    {
+      "hour_msk": "2026-11-18 23:00",
+      "policy": "tier",
+      "pnl": 1.436463172,
+      "n": 1,
+      "cumulative": 25.1971983
+    }
+  ]
+};
+const $=id=>document.getElementById(id);
+const fmt=(x,n=2)=>x.toLocaleString('ru-RU',{minimumFractionDigits:n,maximumFractionDigits:n}).replace('-','−');
+const signed=(x,n=2)=>(x>0?'+':'')+fmt(x,n);
+const pct=x=>fmt(100*x)+'%';
+const names={all:'Вся выборка', frozen:'GBDT ≥ 2%',refit:'После переобучения ≥ 2%',tier:'Уровень ≥ 2'};
+const base=data.kpi.all;
+function cells(arr){return arr.map(v=>'<td>'+v+'</td>').join('')}
+
+// Ось X использует календарные часы. Пропущенный час сохраняет предыдущий итог.
+function chart(key){
+ const byPolicy=k=>data.hourly.filter(r=>r.policy===k);
+ const start=Date.parse(byPolicy('all')[0].hour_msk.replace(' ','T')+'Z');
+ const series=k=>{
+   const a=[0];
+   for(const r of byPolicy(k)){
+     const index=1+(Date.parse(r.hour_msk.replace(' ','T')+'Z')-start)/3600000;
+     while(a.length<index)a.push(a[a.length-1]);
+     a.push(r.cumulative);
+   }
+   return a
+ };
+ const x=i=>36+i*716/25, y=v=>183-v*3.65;
+ let svg='<svg viewBox="0 0 800 215" role="img" aria-label="Прибыль по часам открытия. База и '+names[key]+'"><g font-size="13" fill="#526777">';
+ for(let v=0;v<=40;v+=10)svg+='<path stroke="#d8e2e4" d="M36 '+y(v)+' H755"/><text x="5" y="'+(y(v)+4)+'">'+v+'</text>';
+ for(let i=1;i<=25;i+=4)svg+='<text x="'+x(i)+'" y="207" text-anchor="middle">'+(i===1?'17.11 23ч':(i-2)+'ч')+'</text>';
+ for(const k of ['all',key]){
+   const line=series(k), col=k==='all'?'#132a3c':'#00816b';
+   svg+='<polyline fill="none" stroke="'+col+'" stroke-width="3" '+(k==='all'?'stroke-dasharray="6 4"':'')+' points="'+line.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+   line.forEach((v,i)=>{svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="'+col+'"><title>'+names[k]+' · '+fmt(v)+' SOL</title></circle>'});
+ }
+ $('curve').innerHTML=svg+'</g></svg>';
+}
+function render(key){
+ const r=data.kpi[key];
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)));
+ $('scenario').textContent=names[key];
+ $('metrics').innerHTML=[
+ ['Сделок',r.n,'из '+base.n+' позиций'],
+ ['Оборот, SOL',r.turnover,signed((r.turnover/base.turnover-1)*100,1)+'% к базе'],
+ ['Итог, SOL',signed(r.pnl),signed(r.pnl-base.pnl)+' SOL к базе'],
+ ['ROI',pct(r.roi),signed((r.roi-base.roi)*100)+' п. п. к базе']
+ ].map(([label,val,hint])=>'<div><small>'+label+'</small><b>'+val+'</b><small>'+hint+'</small></div>').join('');
+ $('compare').innerHTML=Object.keys(names).map(k=>{
+    const v=data.kpi[k];return '<tr class="'+(k===key?'active':'')+'">'+cells([names[k],v.n,v.turnover,signed(v.pnl),pct(v.roi),pct(v.win_rate)])+'</tr>'
+ }).join('');
+ chart(key);
+}
+$('interval').textContent='от '+signed(data.ci[0])+' до '+signed(data.ci[1])+' SOL';
+const e=data.effects;
+$('gap').innerHTML=[['Симуляция, SOL',e.benchmark],['Разница, SOL',e.delta],['Исполнение, SOL',e.live_net]].map(([l,v])=>'<div><small>'+l+'</small><b>'+signed(v)+'</b></div>').join('');
+$('bars').innerHTML=[['Выручка от продаж',e.sale_residual],['Разница издержек',e.cost_effect],['Неисполненные входы · 6',e.failures],['Цена входа',e.entry_effect]].map(([l,v])=>'<div class="bar">'+l+'<div class="track"><i style="width:'+100*v/e.sale_residual+'%"></i></div><b>'+signed(v)+'</b></div>').join('');
+$('stress').innerHTML=data.stress.filter(t=>t.policy==='all').map(t=>'<tr>'+cells([fmt(100*t.haircut,0)+'%',signed(t.pnl),signed(data.stress.find(v=>v.policy==='frozen'&&v.haircut===t.haircut).pnl)])+'</tr>').join('');
+$('cal').innerHTML=data.calibration.map(t=>'<tr>'+cells([t.band.slice(3).replace('<','&lt;'),t.n,pct(t.prediction),pct(t.actual)])+'</tr>').join('');
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>render(b.dataset.key));
+render('frozen');
+</script></body></html>

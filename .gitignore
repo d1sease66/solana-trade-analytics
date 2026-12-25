@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+.env
+*.sqlite-journal
+.ipynb_checkpoints/
+**/.pbi/
+results/ml/*.joblib

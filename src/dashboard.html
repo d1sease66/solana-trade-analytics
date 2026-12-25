@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Аудит отбора сделок · Solana</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#132a3c;--green:#00695a;--grey:#526777;--line:#d5dfe2;--orange:#b34524}
+body{margin:0;color:var(--ink);background:#e8edef;font:16px/1.44 Arial,sans-serif;font-variant-numeric:tabular-nums}
+section{margin:22px auto;background:#fff;max-width:950px;padding:38px 52px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,footer{font-size:12px;color:var(--grey);border-top:1px solid var(--line);padding-top:12px}
+header{border-top:4px solid var(--ink);text-transform:uppercase;letter-spacing:1.45px;font-weight:bold}
+h1,h2,h3,p{margin:0}h1,h2{font-size:37px;line-height:1.08;letter-spacing:-1.35px;margin:21px 0 12px;max-width:790px}
+h3{font-size:19px;letter-spacing:-.4px;margin:20px 0 6px}
+p{margin:6px 0 10px}small,.note{font-size:13px;color:var(--grey)}.note{line-height:1.44}
+nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:20px 0 12px}
+button{border:1px solid #b9c9cc;color:var(--ink);border-radius:6px;background:white;font:inherit;font-size:14px;padding:8px 13px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:hover{border-color:var(--green)}button:focus-visible{outline:3px solid #eca33a}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:#e6f4f0;border-radius:8px;padding:17px 0;margin:16px 0}
+.metrics div{padding:0 16px;border-left:1px solid #bddcd6}.metrics div:first-child{border:0}
+.metrics b{display:block;color:var(--green);font-size:29px;letter-spacing:-1px;margin:3px 0}
+.metrics small{display:block;font-size:12px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:17px;font-size:13px;color:var(--grey);align-items:center;margin:14px 0 3px}
+.legend span:before{content:'';display:inline-block;width:19px;height:3px;background:var(--ink);vertical-align:middle;margin-right:6px}
+.legend span+span:before{background:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}th,td{border-bottom:1px solid var(--line);padding:7px 5px}
+th{font-size:12px;color:var(--grey)}td:first-child,th:first-child{text-align:left}
+.active{color:var(--green);background:#edf7f4;font-weight:bold}
+aside{padding:14px 17px;border-left:4px solid var(--green);background:#eff7f5;font-size:15px;margin:16px 0}
+footer{margin-top:19px}strong{font-weight:bold}.two{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.bar{display:grid;grid-template-columns:34% 1fr 68px;gap:12px;font-size:14px;align-items:center;margin:10px 0}
+.bar i{display:block;height:13px;background:var(--orange);border-radius:2px}.bar b{text-align:right}
+.track{background:#f4eeeb;border-radius:2px}
+.gap{display:flex;gap:14px;background:var(--ink);color:white;padding:15px 20px;margin:16px 0;justify-content:space-between;border-radius:7px}
+.gap b{font-size:26px;display:block}.gap small{color:#c3d7dd}
+.print{display:none}.table{overflow-x:auto}.line{margin:6px 0 8px}
+@media screen and (max-width:720px){body{font-size:15px}section{margin:10px auto;padding:20px 16px}h1,h2{font-size:29px}header{font-size:10px}.metrics{grid-template-columns:repeat(2,1fr);gap:16px 0}.metrics div:nth-child(3){border:0}.metrics b{font-size:23px}.two{display:block}.gap{padding:12px;gap:6px}.gap b{font-size:19px}.gap small{font-size:11px}.bar{grid-template-columns:45% 1fr 52px;gap:6px;font-size:13px}th,td{font-size:12px;padding:6px}table{min-width:330px}.row{display:block}footer{font-size:10px}}
+@page{size:A4;margin:0}
+@media print{body{background:white;font-size:14px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+p{margin:4px 0 7px}.metrics,.gap{margin:11px 0;padding-top:12px;padding-bottom:12px}
+aside{margin:12px 0;padding:11px 14px}.bar{margin:8px 0}
+h1,h2{margin:17px 0 9px}body{line-height:1.38}
+section{width:210mm;height:296mm;margin:0;display:flex;flex-direction:column;padding:10mm 13mm 9mm;break-after:page}
+section:last-of-type{break-after:auto}section>*{flex-shrink:0}footer{margin-top:auto}nav{display:none}.print{display:block}
+h1,h2{font-size:33px}h3{font-size:18px;margin:16px 0 4px}aside{font-size:14px}
+.metrics b{font-size:25px}.metrics div{padding:0 12px}.note{font-size:12px}th,td{padding:5px 4px}.table{overflow:visible}
+}
+</style></head>
+<body>
+<section>
+<header><span>Solana　/　Аналитика сделок</span><span>01　 Отбор</span></header>
+<h1>Можно ли сократить оборот<br>и сохранить прибыль?</h1>
+<p>Из 238 виртуальных сделок фильтр с порогом 2% выбрал 172. Оборот сократился на <strong>22,1%</strong>, ROI вырос с 6,64% до 8,46%. Прибыль снизилась на 0,31 SOL.</p>
+<nav aria-label="Сценарий отбора">
+<button data-key="frozen" aria-pressed="true">GBDT ≥ 2%</button>
+<button data-key="refit" aria-pressed="false">После переобучения ≥ 2%</button>
+<button data-key="tier" aria-pressed="false">Простое правило · уровень ≥ 2</button>
+</nav>
+<div class="metrics" id="metrics" aria-live="polite"></div>
+<div class="row"><h3>Накопленный результат, SOL</h3><div class="legend"><span>Вся выборка</span><span id="scenario"></span></div></div>
+<div class="line" id="curve"></div>
+<p class="note">Итог закрытых сделок отнесён к часу открытия, МСК. За 18 ноября с 18:00 до 19:00 записей нет.</p>
+<h3>Сравнение правил на одной выборке</h3>
+<div class="table"><table><thead><tr><th>Правило</th><th>Сделки</th><th>Оборот, SOL</th><th>Итог, SOL</th><th>ROI</th><th>В плюс</th></tr></thead><tbody id="compare"></tbody></table></div>
+<p class="note">GBDT — градиентный бустинг на деревьях. Порог применяется к прогнозу доходности сделки. Уровень — категория исходной модели Rocket. ROI считается как сумма чистых результатов, делённая на оборот.</p>
+<aside><strong>Насколько устойчив результат фильтра 2%?</strong> Из 66 пропущенных сделок 65 имели ставку 2 SOL. В этой группе ROI составил −0,10% у отклонённых и +5,77% у выбранных позиций. При повторной выборке по часам 95%-й интервал разницы прибыли с базой составил <strong id="interval"></strong>. По этому окну нельзя подтвердить ни рост прибыли, ни её эквивалентность базовой.</aside>
+<p class="note">Контрольное окно с 17 ноября 2026 года, 23:15, до 19 ноября, 00:00 МСК. Учитываются только позиции, уже прошедшие первичный отбор. Порог 2% был в предыдущем исследовании. Прогнозы сохранены до оценки результатов. Основная модель обучалась на 1 013 более ранних сделках.</p>
+<footer><span>Python　/　SQLite　/　Архив news-2446</span><span>Виртуальные сделки　·　01 / 02</span></footer>
+</section>
+<section>
+<header><span>Solana　/　Аналитика сделок</span><span>02　 Исполнение</span></header>
+<h2>Где расходятся симуляция и исполнение</h2>
+<p>На 127 парах сделок симуляция дала +16,47 SOL при пересчёте на фактические объёмы. В журнале реальных сделок итог составил −0,11 SOL. Крупнейшая часть разрыва связана с выручкой от продаж.</p>
+<div id="gap" class="gap"></div>
+<h3>Из чего состоит разница, SOL</h3>
+<div id="bars"></div>
+<p class="note">Длины полос пропорциональны абсолютным потерям. Выручка от продаж включает разницу в выручке на токен, особенности выхода и учёта. Разложение не доказывает причинную связь.</p>
+<aside><strong>Ограничение сравнения.</strong> Для каждой пары за 14–18 ноября совпадают токен, площадка и заявленная комиссия. Разница во времени входа до 1,5 с. Размеры позиций различаются во всех парах. Только три токена встречаются в обеих выборках. Вычитать разрыв из прибыли на первой странице нельзя.</aside>
+<div class="two">
+<div><h3>Чувствительность к выручке</h3>
+<table><thead><tr><th>Снижение</th><th>База</th><th>GBDT ≥ 2%</th></tr></thead><tbody id="stress"></tbody></table>
+<p class="note">На 238 виртуальных позициях уменьшаем поступления от продаж, сохраняя издержки и объём входов. В таблице приведён итог в SOL. У фильтра 2% он обнуляется при снижении выручки на 7,69%.</p></div>
+<div><h3>Прогноз и результат</h3>
+<table><thead><tr><th>Диапазон</th><th>N</th><th>Прогноз</th><th>Факт</th></tr></thead><tbody id="cal"></tbody></table>
+<p class="note">Средние по сделкам исходной модели GBDT до фильтрации. В верхней группе прогноз завышен на 6,16 п. п. Ранговая корреляция на всей выборке равна 0,258.</p></div>
+</div>
+<h3>Как проверить решение дальше</h3>
+<p>Зафиксировать версию модели, порог и правила выхода. Заранее задать допустимую потерю прибыли и целевое сокращение оборота. Сравнить обе политики на новых данных. Отдельно сверить выручку и издержки при одинаковых ставках.</p>
+<p class="note">Большинство пар относится к прежней версии симулятора. В архиве сохранены расчёты и тесты.</p>
+<footer><span>Python　/　SQLite　/　Проверка исполнения</span><span>Сопоставленные сделки　·　02 / 02</span></footer>
+</section>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+const fmt=(x,n=2)=>x.toLocaleString('ru-RU',{minimumFractionDigits:n,maximumFractionDigits:n}).replace('-','−');
+const signed=(x,n=2)=>(x>0?'+':'')+fmt(x,n);
+const pct=x=>fmt(100*x)+'%';
+const names={all:'Вся выборка', frozen:'GBDT ≥ 2%',refit:'После переобучения ≥ 2%',tier:'Уровень ≥ 2'};
+const base=data.kpi.all;
+function cells(arr){return arr.map(v=>'<td>'+v+'</td>').join('')}
+
+// Ось X использует календарные часы. Пропущенный час сохраняет предыдущий итог.
+function chart(key){
+ const byPolicy=k=>data.hourly.filter(r=>r.policy===k);
+ const start=Date.parse(byPolicy('all')[0].hour_msk.replace(' ','T')+'Z');
+ const series=k=>{
+   const a=[0];
+   for(const r of byPolicy(k)){
+     const index=1+(Date.parse(r.hour_msk.replace(' ','T')+'Z')-start)/3600000;
+     while(a.length<index)a.push(a[a.length-1]);
+     a.push(r.cumulative);
+   }
+   return a
+ };
+ const x=i=>36+i*716/25, y=v=>183-v*3.65;
+ let svg='<svg viewBox="0 0 800 215" role="img" aria-label="Прибыль по часам открытия. База и '+names[key]+'"><g font-size="13" fill="#526777">';
+ for(let v=0;v<=40;v+=10)svg+='<path stroke="#d8e2e4" d="M36 '+y(v)+' H755"/><text x="5" y="'+(y(v)+4)+'">'+v+'</text>';
+ for(let i=1;i<=25;i+=4)svg+='<text x="'+x(i)+'" y="207" text-anchor="middle">'+(i===1?'17.11 23ч':(i-2)+'ч')+'</text>';
+ for(const k of ['all',key]){
+   const line=series(k), col=k==='all'?'#132a3c':'#00816b';
+   svg+='<polyline fill="none" stroke="'+col+'" stroke-width="3" '+(k==='all'?'stroke-dasharray="6 4"':'')+' points="'+line.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+   line.forEach((v,i)=>{svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="'+col+'"><title>'+names[k]+' · '+fmt(v)+' SOL</title></circle>'});
+ }
+ $('curve').innerHTML=svg+'</g></svg>';
+}
+function render(key){
+ const r=data.kpi[key];
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)));
+ $('scenario').textContent=names[key];
+ $('metrics').innerHTML=[
+ ['Сделок',r.n,'из '+base.n+' позиций'],
+ ['Оборот, SOL',r.turnover,signed((r.turnover/base.turnover-1)*100,1)+'% к базе'],
+ ['Итог, SOL',signed(r.pnl),signed(r.pnl-base.pnl)+' SOL к базе'],
+ ['ROI',pct(r.roi),signed((r.roi-base.roi)*100)+' п. п. к базе']
+ ].map(([label,val,hint])=>'<div><small>'+label+'</small><b>'+val+'</b><small>'+hint+'</small></div>').join('');
+ $('compare').innerHTML=Object.keys(names).map(k=>{
+    const v=data.kpi[k];return '<tr class="'+(k===key?'active':'')+'">'+cells([names[k],v.n,v.turnover,signed(v.pnl),pct(v.roi),pct(v.win_rate)])+'</tr>'
+ }).join('');
+ chart(key);
+}
+$('interval').textContent='от '+signed(data.ci[0])+' до '+signed(data.ci[1])+' SOL';
+const e=data.effects;
+$('gap').innerHTML=[['Симуляция, SOL',e.benchmark],['Разница, SOL',e.delta],['Исполнение, SOL',e.live_net]].map(([l,v])=>'<div><small>'+l+'</small><b>'+signed(v)+'</b></div>').join('');
+$('bars').innerHTML=[['Выручка от продаж',e.sale_residual],['Разница издержек',e.cost_effect],['Неисполненные входы · 6',e.failures],['Цена входа',e.entry_effect]].map(([l,v])=>'<div class="bar">'+l+'<div class="track"><i style="width:'+100*v/e.sale_residual+'%"></i></div><b>'+signed(v)+'</b></div>').join('');
+$('stress').innerHTML=data.stress.filter(t=>t.policy==='all').map(t=>'<tr>'+cells([fmt(100*t.haircut,0)+'%',signed(t.pnl),signed(data.stress.find(v=>v.policy==='frozen'&&v.haircut===t.haircut).pnl)])+'</tr>').join('');
+$('cal').innerHTML=data.calibration.map(t=>'<tr>'+cells([t.band.slice(3).replace('<','&lt;'),t.n,pct(t.prediction),pct(t.actual)])+'</tr>').join('');
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>render(b.dataset.key));
+render('frozen');
+</script></body></html>
