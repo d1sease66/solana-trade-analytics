@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610"
+     role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">MultiLoc — выбор сервера для отправки транзакции</title>
+  <desc id="description">Условный пример. Оба сервера обмениваются данными в фоне. При одном и том же сигнале каждый сравнивает RTT до ожидаемого лидера. У Амстердама 4 мс против 12 мс у Франкфурта. Франкфурт пропускает покупку. Амстердам проверяет лимиты и отправляет транзакцию в сеть Solana.</desc>
+  <defs>
+    <g id="server" fill="none" stroke="currentColor" stroke-width="2.6">
+      <rect x="0" y="0" width="38" height="15" rx="3"/>
+      <rect x="0" y="21" width="38" height="15" rx="3"/>
+      <path d="M7 7.5h5m-5 21h5m10-21h9m-9 21h9"/>
+    </g>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10Z" fill="#486476"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="608" rx="20" fill="#f7fafc" stroke="#d8e4eb" stroke-width="2"/>
+  <g fill="#153349">
+    <text x="32" y="48" font-size="29" font-weight="700">MultiLoc</text>
+    <text x="968" y="46" text-anchor="end" font-size="20" fill="#486476">Пример с условными значениями RTT</text>
+  </g>
+
+  <!-- Одинаковый сигнал обрабатывается локально на обеих площадках. -->
+  <g text-anchor="middle">
+    <rect x="119" y="74" width="762" height="92" rx="14" fill="#153349"/>
+    <text x="500" y="112" font-size="27" font-weight="bold" fill="#fff">Сигнал на покупку</text>
+    <text x="500" y="144" font-size="21" fill="#e1eef5">Каждый сервер определяет ожидаемого лидера слота</text>
+    <path d="M205 166v36m590-36v36" stroke="#153349" stroke-width="3"/>
+    <path d="m197 198 8 13 8-13m574 0 8 13 8-13" fill="#153349"/>
+  </g>
+
+  <!-- В фоне серверы обмениваются данными до поступления сигнала. -->
+  <g text-anchor="middle" fill="#486476" font-size="20">
+    <text x="500" y="286" font-weight="bold">Фоновый обмен</text>
+    <path d="M397 311H603" stroke="#486476" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+    <path d="M603 326H397" stroke="#486476" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+    <text x="500" y="361">RTT, позиции,</text>
+    <text x="500" y="387">лимиты</text>
+  </g>
+
+  <!-- Один пример выбора при согласованных измерениях, без центрального диспетчера. -->
+  <rect x="32" y="212" width="346" height="235" rx="15" fill="#fff" stroke="#b8cad5" stroke-width="2"/>
+  <rect x="622" y="212" width="346" height="235" rx="15" fill="#e6f7f1" stroke="#007661" stroke-width="3"/>
+  <use href="#server" x="59" y="236" color="#486476"/>
+  <use href="#server" x="649" y="236" color="#007661"/>
+  <g font-size="26" font-weight="bold">
+    <text x="116" y="263" fill="#153349">Франкфурт</text>
+    <text x="706" y="263" fill="#006650">Амстердам</text>
+  </g>
+  <g font-size="20" fill="#486476">
+    <text x="59" y="308">RTT до лидера</text>
+    <text x="649" y="308">RTT до лидера</text>
+  </g>
+  <g font-weight="bold" font-size="46">
+    <text x="57" y="361" fill="#153349">12 мс</text>
+    <text x="647" y="361" fill="#006650">4 мс</text>
+  </g>
+  <path d="M59 384h292" stroke="#cddbe4" stroke-width="2"/>
+  <path d="M649 384h292" stroke="#abdacc" stroke-width="2"/>
+  <g font-size="21" font-weight="bold">
+    <text x="59" y="422" fill="#486476">Пропускает покупку</text>
+    <text x="649" y="422" fill="#006650">Проверяет лимиты</text>
+  </g>
+
+  <!-- Только выбранный сервер продолжает обработку покупки. -->
+  <path d="M795 448v41" stroke="#007661" stroke-width="4"/>
+  <path d="m786 486 9 14 9-14" fill="#007661"/>
+  <rect x="622" y="502" width="346" height="80" rx="14" fill="#007661"/>
+  <g text-anchor="middle" fill="#fff" font-size="22" font-weight="bold">
+    <text x="795" y="535">Отправляет транзакцию</text>
+    <text x="795" y="563">в сеть Solana</text>
+  </g>
+  <g fill="#153349">
+    <text x="32" y="512" font-size="23" font-weight="bold">Решение принимается локально</text>
+    <text x="32" y="545" font-size="20" fill="#486476">Оба сервера сравнивают сохранённые значения</text>
+    <text x="32" y="572" font-size="20" fill="#486476">и не ждут ответа друг от друга при покупке.</text>
+  </g>
+</svg>
