@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="914" viewBox="0 0 1000 914"
+     role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Архитектура новостной стратегии снайпер-бота</title>
+  <desc id="description">Радар получает публикацию в X, бот отслеживает запуски на Pump.fun. При совпадении названия или тикера модель Rocket оценивает токен. Стратегия пропускает неподходящие запуски. В режиме Live бот покупает токен через выбранный сервер, в Paper моделирует покупку. Бот следит за позицией, продаёт по правилам выхода и записывает результат в журнал.</desc>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto">
+      <path d="M0 0 13 7 0 14Z" fill="#486476"/>
+    </marker>
+    <marker id="skip" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="11" refY="6.5" orient="auto">
+      <path d="M0 0 12 6.5 0 13Z" fill="#aa4826"/>
+    </marker>
+    <style>
+      .head {font-size:26px;font-weight:700;fill:#153349}
+      .body {font-size:21px;fill:#39586b}
+      .label {font-size:20px;font-weight:700}
+      .box {fill:#fff;stroke:#bfced9;stroke-width:2}
+      .flow {fill:none;stroke:#486476;stroke-width:3;stroke-linejoin:round;marker-end:url(#arrow)}
+      .icon {fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="998" height="912" rx="20" fill="#f7fafc" stroke="#d8e4eb" stroke-width="2"/>
+
+  <!-- Радар и обработчик запусков поставляют данные независимо. -->
+  <g fill="#153349">
+    <rect x="28" y="28" width="452" height="118" rx="14"/>
+    <rect x="520" y="28" width="452" height="118" rx="14"/>
+  </g>
+  <g class="icon" stroke="#85dfc7">
+    <path d="M55 56h34v23H71l-10 8v-8h-6zM63 64h18m-18 7h12"/>
+    <ellipse cx="563" cy="61" rx="17" ry="7"/>
+    <path d="M546 61v18a17 7 0 0 0 34 0V61m-34 9a17 7 0 0 0 34 0"/>
+  </g>
+  <g fill="#fff" font-weight="700" font-size="26">
+    <text x="107" y="79">Новая публикация в X</text>
+    <text x="599" y="79">Запуск на Pump.fun</text>
+  </g>
+  <g fill="#e1eef5" font-size="21">
+    <text x="54" y="117">Радар выделяет названия и тикеры</text>
+    <text x="546" y="117">Бот получает данные о токене</text>
+  </g>
+  <path class="flow" d="M180 146v50"/>
+  <path class="flow" d="M746 146v13q0 12-12 12H484q-12 0-12 12v13"/>
+
+  <!-- Сопоставление и отбор. Каждый запуск проходит эти проверки отдельно. -->
+  <rect class="box" x="28" y="198" width="600" height="94" rx="14"/>
+  <rect class="box" x="28" y="344" width="600" height="119" rx="14"/>
+  <g class="icon" stroke="#007661">
+    <circle cx="70" cy="239" r="13"/>
+    <path d="m80 249 11 11M57 403h10M74 398l3-9m-3 19 3 9"/>
+    <circle cx="51" cy="403" r="5"/><circle cx="72" cy="403" r="5"/>
+    <circle cx="78" cy="384" r="5"/><circle cx="78" cy="422" r="5"/>
+  </g>
+  <text class="head" x="110" y="236">Сопоставление с новостью</text>
+  <text class="body" x="110" y="269">Совпало название или тикер?</text>
+  <path class="flow" d="M328 292v50"/>
+  <text class="label" x="345" y="325" fill="#007661">Да</text>
+  <text class="head" x="110" y="382">Модель Rocket и правила входа</text>
+  <text class="body" x="110" y="414">Rocket присваивает оценку и уровень.</text>
+  <text class="body" x="110" y="441">Стратегия выбирает сумму или пропускает вход.</text>
+
+  <path d="M628 245h85" fill="none" stroke="#aa4826" stroke-width="3" marker-end="url(#skip)"/>
+  <path d="M628 402h85" fill="none" stroke="#aa4826" stroke-width="3" marker-end="url(#skip)"/>
+  <text x="668" y="232" text-anchor="middle" fill="#9d4222" class="label">Нет</text>
+  <text x="668" y="389" text-anchor="middle" fill="#9d4222" class="label">Отказ</text>
+  <rect x="716" y="198" width="256" height="265" rx="14" fill="#fff4ec" stroke="#e9b99f" stroke-width="2"/>
+  <g fill="#8a371c" text-anchor="middle">
+    <text x="844" y="241" font-size="25" font-weight="700">Пропуск</text>
+    <path d="M742 262h204" stroke="#edc6b1" stroke-width="2"/>
+    <g font-size="21">
+      <text x="844" y="301">Нет совпадения</text>
+      <text x="844" y="332">или стратегия</text>
+      <text x="844" y="363">отклонила вход</text>
+      <text x="844" y="424" font-weight="700">Покупки нет</text>
+    </g>
+  </g>
+
+  <!-- Два режима исполнения. Для MultiLoc выбор площадки относится к входу. -->
+  <path class="flow" d="M328 463v50"/>
+  <path class="flow" d="M328 485h406q12 0 12 12v16"/>
+  <circle cx="328" cy="485" r="5" fill="#486476"/>
+  <text x="308" y="496" text-anchor="end" fill="#007661" class="label">Вход разрешён</text>
+  <rect x="28" y="515" width="452" height="127" rx="14" fill="#e6f7f1" stroke="#007661" stroke-width="2.5"/>
+  <rect class="box" x="520" y="515" width="452" height="127" rx="14"/>
+  <text x="54" y="555" fill="#006650" font-weight="700" font-size="26">Live — покупка</text>
+  <text class="head" x="546" y="555">Paper — симуляция</text>
+  <g class="body">
+    <text x="54" y="591">MultiLoc выбирает сервер. Бот</text>
+    <text x="54" y="619">проверяет лимиты и покупает токен.</text>
+    <text x="546" y="591">Симулятор рассчитывает цену входа</text>
+    <text x="546" y="619">без отправки транзакции в сеть.</text>
+  </g>
+  <path class="flow" d="M254 642v42"/>
+  <path class="flow" d="M746 642v42"/>
+
+  <!-- Общая логика закрытия, с реальным или виртуальным исполнением. -->
+  <rect class="box" x="28" y="686" width="944" height="93" rx="14"/>
+  <g class="icon" stroke="#007661">
+    <path d="M54 712v38h39M60 737l10-12 9 5 13-16m-11 0h11v11"/>
+  </g>
+  <text class="head" x="111" y="724">Контроль позиции и продажа</text>
+  <text class="body" x="111" y="756">Примеры условий выхода — цель по прибыли, стоп-лосс или лимит времени.</text>
+  <path class="flow" d="M500 779v36"/>
+  <rect x="28" y="817" width="944" height="69" rx="14" fill="#153349"/>
+  <text x="54" y="860" fill="#fff" font-size="24" font-weight="700">Журнал сделок</text>
+  <text x="286" y="859" fill="#e1eef5" font-size="21">Чистый результат = выручка − сумма входа − расходы</text>
+</svg>
